@@ -2,14 +2,20 @@
 // Cada entrada é uma string com o texto da tarefa.
 const tarefas = [];
 
+// Variável global que guarda o índice da tarefa que está sendo editada.
+// Quando não estivermos editando nada, permanece `null`.
+let editandoIndex = null;
+
 // Seleciona elementos do DOM necessários usando apenas querySelector.
 // Não usamos atributos onclick no HTML; usamos addEventListener abaixo.
 const form = document.querySelector('#formTarefa');
 const inputTarefa = document.querySelector('#inputTarefa');
 const mensagemErro = document.querySelector('#mensagemErro');
 const listaTarefas = document.querySelector('#listaTarefas');
+// Seleciona também o botão de submit para poder alterar seu texto (Adicionar <-> Salvar).
+const botaoSubmit = form.querySelector('button[type="submit"]');
 
-// validarTarefa: verifica se o texto é válido segundo as regras.
+// validarTarefa: verifica se o texto é válido segun    do as regras.
 // Entrada: texto (string) já _sem_ trim (a função fará o trim).
 // Saída: um objeto { valido: boolean, erro: string }.
 // Regras: após trim(), o texto não pode ser vazio.
@@ -37,11 +43,57 @@ function renderTarefas() {
   tarefas.forEach(function (tarefaTexto, indice) {
     // Cria o elemento <li> e define seu texto.
     const li = document.createElement('li');
-    li.textContent = tarefaTexto;
+    // Criamos um span para o texto para manter os botões separados visualmente.
+    const span = document.createElement('span');
+    span.textContent = tarefaTexto;
 
-    // (Opcional) podemos adicionar atributos/data para uso futuro.
-    // Ex.: data-indice para identificar o item, caso queira remover depois.
+    // Anexa o texto ao li antes dos botões.
+    li.appendChild(span);
+
+    // Atribui atributo para facilitar identificação (útil para depuração).
     li.setAttribute('data-indice', indice);
+
+    // --- Botão Editar ---
+    const botaoEditar = document.createElement('button');
+    botaoEditar.type = 'button';
+    botaoEditar.textContent = 'Editar';
+    // Ao clicar em editar: coloca o texto no input, dá foco e marca o índice em edição.
+    botaoEditar.addEventListener('click', function () {
+      inputTarefa.value = tarefaTexto; // joga o texto de volta no input
+      inputTarefa.focus(); // foca o input para facilitar edição
+      editandoIndex = indice; // guarda qual índice está sendo editado
+      botaoSubmit.textContent = 'Salvar'; // opcional: muda o texto do submit
+    });
+
+    // --- Botão Excluir ---
+    const botaoExcluir = document.createElement('button');
+    botaoExcluir.type = 'button';
+    botaoExcluir.textContent = 'Excluir';
+    // Ao clicar em excluir: remove do array e re-renderiza.
+    botaoExcluir.addEventListener('click', function () {
+      // Remove item do array pelo índice atual.
+      tarefas.splice(indice, 1);
+
+      // Se estivamos editando esse mesmo item, resetamos o modo de edição.
+      if (editandoIndex !== null) {
+        if (editandoIndex === indice) {
+          editandoIndex = null;
+          botaoSubmit.textContent = 'Adicionar';
+          inputTarefa.value = '';
+          mensagemErro.textContent = '';
+        } else if (editandoIndex > indice) {
+          // Ajusta o índice de edição se o item removido estava antes do item em edição.
+          editandoIndex -= 1;
+        }
+      }
+
+      // Re-renderiza para atualizar a lista no DOM.
+      renderTarefas();
+    });
+
+    // Anexa os botões ao li (após o texto).
+    li.appendChild(botaoEditar);
+    li.appendChild(botaoExcluir);
 
     // Anexa o <li> à lista no DOM.
     listaTarefas.appendChild(li);
@@ -68,14 +120,20 @@ form.addEventListener('submit', function (event) {
 
   // Se válido, limpa qualquer mensagem de erro anterior.
   mensagemErro.textContent = '';
-
-  // Adiciona a tarefa ao array de estado (armazenamos o texto já trimado).
-  tarefas.push(valor);
+  // Se estivermos em modo de edição (editandoIndex !== null), atualiza o item.
+  if (editandoIndex !== null) {
+    tarefas[editandoIndex] = valor; // substitui o texto no índice em edição
+    editandoIndex = null; // sai do modo de edição
+    botaoSubmit.textContent = 'Adicionar'; // restaura o texto do botão
+  } else {
+    // Caso não esteja editando, adiciona uma nova tarefa.
+    tarefas.push(valor);
+  }
 
   // Limpa o campo de input para melhorar a experiência do usuário.
   inputTarefa.value = '';
 
-  // Re-renderiza a lista no DOM para refletir a nova tarefa.
+  // Re-renderiza a lista no DOM para refletir a nova tarefa ou alteração.
   renderTarefas();
 });
 

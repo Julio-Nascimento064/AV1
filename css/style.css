@@ -1,0 +1,123 @@
+/* Estilos principais inspirados nas cores e no layout do WhatsApp */
+/* Corpo: leve deslocamento à direita e cor de fundo suave */
+body {
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+	background-color: #ECE5DD; /* cor neutra semelhante ao fundo de conversa */
+	color: #111;
+	margin: 0;
+	padding: 24px 24px 48px 18%; /* desloca um pouco para a direita (18%) */
+}
+
+/* Cabeçalhos */
+h1, h2 {
+	margin: 0 0 12px 0;
+	color: #075E54; /* verde escuro semelhante ao WhatsApp */
+}
+
+/* Formulário: input e botão alinhados e com espaçamento confortável */
+#formTarefa {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+#formTarefa label {
+	margin-right: 6px;
+}
+
+#inputTarefa {
+	flex: 1 1 auto;
+	padding: 8px 10px;
+	border-radius: 20px;
+	border: 1px solid rgba(0,0,0,0.12);
+	outline: none;
+}
+
+#inputTarefa:focus {
+	box-shadow: 0 0 0 3px rgba(37,211,102,0.12);
+	border-color: rgba(37,211,102,0.6);
+}
+
+/* Botões: bordas arredondadas, espaçamento e transição suave */
+button {
+	border-radius: 20px; /* bordas arredondadas */
+	padding: 6px 12px;
+	border: none;
+	cursor: pointer;
+	font-weight: 600;
+	transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+button:hover { transform: translateY(-1px); }
+
+/* Botão de submit principal, cor verde WhatsApp */
+#formTarefa button[type="submit"] {
+	background: #25D366; /* verde vibrante tipo WhatsApp */
+	color: #fff;
+	box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+
+/* Botões de ação nas tarefas (Editar/Excluir) */
+li button {
+	margin-left: 8px; /* um pouco de espaço entre o texto e os botões */
+	padding: 6px 10px;
+	border-radius: 14px;
+	font-size: 0.9rem;
+}
+
+/* Botão Editar: visual mais neutro, com destaque verde para o texto */
+li button:nth-of-type(1) {
+	background: #fff;
+	color: #075E54;
+	border: 1px solid rgba(0,0,0,0.08);
+}
+
+/* Botão Excluir: vermelho suave para indicar remoção */
+li button:nth-of-type(2) {
+	background: #FF5252;
+	color: #fff;
+}
+
+/* Lista de tarefas: alinhar mensagens à direita para lembrar conversa */
+#listaTarefas {
+	list-style: none;
+	padding: 0;
+	margin: 6px 0 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px; /* espaço entre itens */
+	align-items: flex-end; /* empurra os itens para a direita */
+	max-width: 640px;
+}
+
+/* Cada item: fundo verde claro (mensagem enviada), borda arredondada e espaçamento interno */
+#listaTarefas li {
+	background: #DCF8C6; /* cor típica de mensagem enviada no WhatsApp */
+	padding: 10px 12px;
+	border-radius: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px; /* espaço entre texto e botões */
+	box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+
+/* Texto da tarefa dentro do li */
+#listaTarefas li span {
+	display: inline-block;
+	max-width: 52ch;
+	word-wrap: break-word;
+}
+
+/* Mensagem de erro em vermelho com pequeno espaçamento */
+#mensagemErro {
+	color: #d32f2f;
+	margin-left: 4px;
+}
+
+/* Responsividade simples: reduz o deslocamento horizontal em telas pequenas */
+@media (max-width: 700px) {
+	body { padding-left: 6%; }
+	#listaTarefas { max-width: 100%; }
+}
+
